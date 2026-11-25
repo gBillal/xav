@@ -110,8 +110,12 @@ ERL_NIF_TERM new (ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[]) {
 
   ERL_NIF_TERM ok_term = enif_make_atom(env, "ok");
   ERL_NIF_TERM bit_rate_term = enif_make_int64(env, xav_reader->reader->fmt_ctx->bit_rate);
-  ERL_NIF_TERM duration_term =
-      enif_make_int64(env, xav_reader->reader->fmt_ctx->duration / AV_TIME_BASE);
+  ERL_NIF_TERM duration_term = enif_make_double(
+      env, (double)xav_reader->reader->fmt_ctx->duration / AV_TIME_BASE);
+  ERL_NIF_TERM duration_ts_term =
+      enif_make_int64(env, xav_reader->reader->fmt_ctx->duration);
+  ERL_NIF_TERM time_base_term = enif_make_tuple(
+      env, 2, enif_make_int(env, 1), enif_make_int(env, AV_TIME_BASE));
   ERL_NIF_TERM codec_term = enif_make_atom(env, xav_reader->reader->codec->name);
   ERL_NIF_TERM xav_term = enif_make_resource(env, xav_reader);
   enif_release_resource(xav_reader);
@@ -132,9 +136,10 @@ ERL_NIF_TERM new (ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[]) {
         enif_make_atom(env, av_get_sample_fmt_name(xav_reader->ac->out_sample_fmt));
     ERL_NIF_TERM out_sample_rate_term = enif_make_int(env, xav_reader->ac->out_sample_rate);
     ERL_NIF_TERM out_channels_term = enif_make_int(env, xav_reader->ac->out_channels);
-    return enif_make_tuple(env, 11, ok_term, xav_term, in_format_term, out_format_term,
+    return enif_make_tuple(env, 13, ok_term, xav_term, in_format_term, out_format_term,
                            in_sample_rate_term, out_sample_rate_term, in_channels_term,
-                           out_channels_term, bit_rate_term, duration_term, codec_term);
+                           out_channels_term, bit_rate_term, duration_term, duration_ts_term,
+                           time_base_term, codec_term);
 
   } else if (xav_reader->reader->media_type == AVMEDIA_TYPE_VIDEO) {
     ERL_NIF_TERM in_format_term =
@@ -144,8 +149,9 @@ ERL_NIF_TERM new (ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[]) {
     ERL_NIF_TERM framerate_den_term = enif_make_int(env, xav_reader->reader->framerate.den);
     ERL_NIF_TERM framerate_term = enif_make_tuple(env, 2, framerate_num_term, framerate_den_term);
 
-    return enif_make_tuple(env, 8, ok_term, xav_term, in_format_term, out_format_term,
-                           bit_rate_term, duration_term, codec_term, framerate_term);
+    return enif_make_tuple(env, 10, ok_term, xav_term, in_format_term, out_format_term,
+                           bit_rate_term, duration_term, duration_ts_term, time_base_term,
+                           codec_term, framerate_term);
   } else {
     return xav_nif_raise(env, "unknown_media_type");
   }
