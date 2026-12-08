@@ -49,6 +49,8 @@ defmodule Xav.Reader do
     ]
   ]
 
+  @typedoc "A rational number as a `{numerator, denominator}` tuple."
+  @type rational() :: {numerator :: integer(), denominator :: integer()}
   @type t() :: %__MODULE__{
           reader: reference(),
           in_format: atom(),
@@ -58,12 +60,23 @@ defmodule Xav.Reader do
           in_channels: integer() | nil,
           out_channels: integer() | nil,
           bit_rate: integer(),
-          duration: integer(),
+          duration: float(),
+          duration_ts: integer(),
+          time_base: rational(),
           codec: atom(),
-          framerate: {integer(), integer()} | nil
+          framerate: rational() | nil
         }
 
-  @enforce_keys [:reader, :in_format, :out_format, :bit_rate, :duration, :codec]
+  @enforce_keys [
+    :reader,
+    :in_format,
+    :out_format,
+    :bit_rate,
+    :duration,
+    :duration_ts,
+    :time_base,
+    :codec
+  ]
   defstruct @enforce_keys ++
               [:in_sample_rate, :out_sample_rate, :in_channels, :out_channels, :framerate]
 
@@ -182,7 +195,7 @@ defmodule Xav.Reader do
            height
          ) do
       {:ok, reader, in_format, out_format, in_sample_rate, out_sample_rate, in_channels,
-       out_channels, bit_rate, duration, codec} ->
+       out_channels, bit_rate, duration, duration_ts, time_base, codec} ->
         {:ok,
          %__MODULE__{
            reader: reader,
@@ -194,10 +207,13 @@ defmodule Xav.Reader do
            out_channels: out_channels,
            bit_rate: bit_rate,
            duration: duration,
+           duration_ts: duration_ts,
+           time_base: time_base,
            codec: to_human_readable(codec)
          }}
 
-      {:ok, reader, in_format, out_format, bit_rate, duration, codec, framerate} ->
+      {:ok, reader, in_format, out_format, bit_rate, duration, duration_ts, time_base, codec,
+       framerate} ->
         {:ok,
          %__MODULE__{
            reader: reader,
@@ -205,6 +221,8 @@ defmodule Xav.Reader do
            out_format: out_format,
            bit_rate: bit_rate,
            duration: duration,
+           duration_ts: duration_ts,
+           time_base: time_base,
            codec: to_human_readable(codec),
            framerate: framerate
          }}

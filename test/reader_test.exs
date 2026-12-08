@@ -65,6 +65,32 @@ defmodule Xav.ReaderTest do
     %Nx.Tensor{} = Xav.Frame.to_nx(frame)
   end
 
+  test "duration keeps fractional seconds" do
+    {:ok, r} = Xav.Reader.new("./test/fixtures/stt/harvard.mp3", read: :audio)
+    assert_in_delta r.duration, 18.356190, 0.001
+  end
+
+  test "duration_ts and time_base are populated for an audio reader" do
+    {:ok, r} = Xav.Reader.new("./test/fixtures/stt/harvard.mp3", read: :audio)
+
+    assert r.duration_ts == 18_356_190
+    assert r.time_base == {1, 1_000_000}
+  end
+
+  test "duration_ts and time_base are populated for a video reader" do
+    {:ok, r} = Xav.Reader.new("./test/fixtures/sample_h264.mp4")
+
+    assert r.duration_ts == 30_000_000
+    assert r.time_base == {1, 1_000_000}
+  end
+
+  test "duration_ts and time_base reconstruct duration when converted" do
+    {:ok, r} = Xav.Reader.new("./test/fixtures/stt/harvard.mp3", read: :audio)
+    {num, den} = r.time_base
+
+    assert_in_delta r.duration_ts * num / den, r.duration, 0.000001
+  end
+
   test "eof" do
     {:ok, r} = Xav.Reader.new("./test/fixtures/one_frame.mp4")
     {:ok, _frame} = Xav.Reader.next_frame(r)
