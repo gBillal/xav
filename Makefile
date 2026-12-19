@@ -34,9 +34,9 @@ ifeq ($(shell uname -s),Darwin)
 	ifeq ($(shell uname -m),arm64)
 		IFLAGS += $$(pkg-config --cflags-only-I libavcodec libswscale libavutil libavformat libavdevice libswresample)
 		LFLAGS += $$(pkg-config --libs-only-L libavcodec libswscale libavutil libavformat libavdevice libswresample)
-		CFLAGS += -undefined dynamic_lookup
+		CFLAGS += -Wl,-undefined,dynamic_lookup
 	else
-		CFLAGS += -undefined dynamic_lookup 
+		CFLAGS += -Wl,-undefined,dynamic_lookup
 	endif
 endif
 
